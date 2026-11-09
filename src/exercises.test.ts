@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { handleSpellCast } from "./main";
 import { WizardRepository } from "./repository";
+import type { AcademyEvent, SpellCastEvent } from "./types";
 
 test("exercise 1: assigns IDs when creating wizards", () => {
   const repository = new WizardRepository();
@@ -24,4 +26,18 @@ test("exercise 2: finds only wizards from the requested house", () => {
     ["Harry Potter"],
   );
   assert.deepEqual(repository.findByHouse("Hufflepuff"), []);
+});
+
+test("exercise 3: extracts and handles only spell-cast events", () => {
+  const event: AcademyEvent = {
+    type: "spell-cast",
+    wizardId: 7,
+    spellName: "Expelliarmus",
+  };
+  const spellCast: SpellCastEvent = event;
+
+  assert.equal(handleSpellCast(spellCast), "Wizard 7 cast Expelliarmus");
+
+  // @ts-expect-error A level-up event is not a spell-cast event.
+  handleSpellCast({ type: "level-up", wizardId: 7, newLevel: 2 });
 });
