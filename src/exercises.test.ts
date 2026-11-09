@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handleSpellCast } from "./main";
+import { handleSpellCast, SpellStatsService } from "./main";
 import { SpellRepository, WizardRepository } from "./repository";
 import type { AcademyEvent, SpellCastEvent } from "./types";
 
@@ -55,4 +55,19 @@ test("exercise 4: rejects spells with negative power", () => {
     RangeError,
   );
   assert.equal(repository.findAll().length, 1);
+});
+
+test("exercise 5: caches method results per instance and argument list", () => {
+  const firstService = new SpellStatsService();
+  const secondService = new SpellStatsService();
+  const spell = { id: 1, name: "Lumos", power: 3 };
+
+  assert.equal(firstService.getPowerScore(spell), 6);
+  assert.equal(firstService.getPowerScore(spell), 6);
+  assert.equal(firstService.getCalculationCount(), 1);
+  assert.equal(firstService.getPowerScore({ ...spell, power: 4 }), 8);
+  assert.equal(firstService.getCalculationCount(), 2);
+
+  assert.equal(secondService.getPowerScore(spell), 6);
+  assert.equal(secondService.getCalculationCount(), 1);
 });
