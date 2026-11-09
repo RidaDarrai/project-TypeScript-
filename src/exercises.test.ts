@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handleSpellCast, SpellStatsService } from "./main";
+import {
+  handleSpellCast,
+  isHouse,
+  isWizard,
+  SpellStatsService,
+} from "./main";
 import { SpellRepository, WizardRepository } from "./repository";
 import type { AcademyEvent, SpellCastEvent } from "./types";
 
@@ -70,4 +75,27 @@ test("exercise 5: caches method results per instance and argument list", () => {
 
   assert.equal(secondService.getPowerScore(spell), 6);
   assert.equal(secondService.getCalculationCount(), 1);
+});
+
+test("exercise 6: accepts only the four valid houses", () => {
+  assert.equal(isHouse("Gryffindor"), true);
+  assert.equal(isHouse("Slytherin"), true);
+  assert.equal(isHouse("Ravenclaw"), true);
+  assert.equal(isHouse("Hufflepuff"), true);
+  assert.equal(isHouse("Durmstrang"), false);
+  assert.equal(isHouse(null), false);
+
+  const wizard: unknown = {
+    id: 1,
+    name: "Harry Potter",
+    house: "Gryffindor",
+  };
+  const invalidWizard: unknown = {
+    id: 2,
+    name: "Victor Krum",
+    house: "Durmstrang",
+  };
+
+  assert.equal(isWizard(wizard), true);
+  assert.equal(isWizard(invalidWizard), false);
 });

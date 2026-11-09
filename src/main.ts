@@ -1,9 +1,27 @@
 import { CacheResult } from "./decorators";
 import { SpellRepository, WizardRepository } from "./repository";
-import type { Spell, SpellCastEvent } from "./types";
+import { houses } from "./types";
+import type { House, Spell, SpellCastEvent, Wizard } from "./types";
 
 export function handleSpellCast(event: SpellCastEvent): string {
   return `Wizard ${event.wizardId} cast ${event.spellName}`;
+}
+
+export function isHouse(value: unknown): value is House {
+  return houses.some((house) => house === value);
+}
+
+export function isWizard(value: unknown): value is Wizard {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "number" &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "house" in value &&
+    isHouse(value.house)
+  );
 }
 
 export class SpellStatsService {
