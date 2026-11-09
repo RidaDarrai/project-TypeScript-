@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handleSpellCast } from "./main";
-import { WizardRepository } from "./repository";
+import { SpellRepository, WizardRepository } from "./repository";
 import type { AcademyEvent, SpellCastEvent } from "./types";
 
 test("exercise 1: assigns IDs when creating wizards", () => {
@@ -40,4 +40,19 @@ test("exercise 3: extracts and handles only spell-cast events", () => {
 
   // @ts-expect-error A level-up event is not a spell-cast event.
   handleSpellCast({ type: "level-up", wizardId: 7, newLevel: 2 });
+});
+
+test("exercise 4: rejects spells with negative power", () => {
+  const repository = new SpellRepository();
+
+  assert.deepEqual(repository.add({ name: "Lumos", power: 3 }), {
+    id: 1,
+    name: "Lumos",
+    power: 3,
+  });
+  assert.throws(
+    () => repository.add({ name: "Invalid spell", power: -1 }),
+    RangeError,
+  );
+  assert.equal(repository.findAll().length, 1);
 });

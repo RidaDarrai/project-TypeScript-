@@ -1,3 +1,4 @@
+import { ValidateSpellPower } from "./decorators";
 import type { House, NewWizard, Spell, Wizard } from "./types";
 
 export class GenericRepository<T extends { id: number }> {
@@ -25,4 +26,9 @@ export class WizardRepository extends GenericRepository<Wizard> {
   }
 }
 
-export class SpellRepository extends GenericRepository<Spell> {}
+export class SpellRepository extends GenericRepository<Spell> {
+  @ValidateSpellPower
+  override add(spell: Omit<Spell, "id">): Spell {
+    return super.add(spell);
+  }
+}
